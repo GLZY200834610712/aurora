@@ -103,7 +103,12 @@ const fillSingle = async (quizDiv, content, selector, attribute) => {
     ".stem_answer span.check_answer",
     (selected) => selected.getAttribute(attribute) === rawContent,
   );
-  const ok = await clickVerified(quizDiv, opt, (value) => value === rawContent, "check_answer");
+  const ok = await clickVerified(
+    quizDiv,
+    opt,
+    (value) => value === rawContent,
+    "check_answer",
+  );
   if (!ok) console.warn(`单选题 [${rawContent}] 未写入平台答案，请人工确认`);
 };
 
