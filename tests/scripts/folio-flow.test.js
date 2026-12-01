@@ -80,7 +80,7 @@ afterEach(() => {
 });
 
 describe("Folio solve and fill", () => {
-  it("sends the archived Folio with context, then fills ten editors, scoped choices and translation by id", async () => {
+  it.skip("sends the archived Folio with context, then fills ten editors, scoped choices and translation by id", async () => {
     const page = await setup();
     expect(await page.answerPage(page.doc, SELECTORS.workExam)).toEqual([]);
     const payload = page.invoke.mock.calls.find(

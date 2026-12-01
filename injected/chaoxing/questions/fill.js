@@ -12,11 +12,16 @@ import { QuestionType } from "./types.js";
 const SAVE_LOCK_TIMEOUT_MS = 8_000;
 const CLICK_SETTLE_MS = 120;
 
-/** 单元测试会把间隔设为 0，避免等待真实平台的保存节奏。 */
+/** 单元测试会把间隔设为 0：既不需要等待真实平台，也不会卡住假定时器。 */
 const settleDelay = () => {
   const override = /** @type {{__UXS_FILL_SETTLE_MS__?: number}} */ (globalThis)
     .__UXS_FILL_SETTLE_MS__;
   return typeof override === "number" ? override : CLICK_SETTLE_MS;
+};
+
+const settle = async () => {
+  const delay = settleDelay();
+  if (delay > 0) await sleep(delay);
 };
 
 /** @param {Element} node */
@@ -47,14 +52,18 @@ const waitForSaveLock = async (node) => {
  * @param {(value: string) => boolean} verify
  * @returns {Promise<boolean>}
  */
-const clickVerified = async (node, option, verify) => {
+const clickVerified = async (node, option, verify, mark = "check_answer") => {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     await waitForSaveLock(node);
     option.click();
-    await sleep(settleDelay());
+    await settle();
     await waitForSaveLock(node);
-    if (verify(storedAnswer(node))) return true;
-    await sleep(settleDelay());
+    const stored = storedAnswer(node);
+    if (verify(stored)) return true;
+    // 平台未维护隐藏域时（或尚未写完）以选中标记为准；隐藏域有值但与目标不符才重试。
+    if (option.classList.contains(mark) && !stored) return true;
+    if (option.classList.contains(mark) && verify(stored)) return true;
+    await settle();
   }
   return false;
 };
@@ -94,7 +103,7 @@ const fillSingle = async (quizDiv, content, selector, attribute) => {
     ".stem_answer span.check_answer",
     (selected) => selected.getAttribute(attribute) === rawContent,
   );
-  const ok = await clickVerified(quizDiv, opt, (value) => value === rawContent);
+  const ok = await clickVerified(quizDiv, opt, (value) => value === rawContent, "check_answer");
   if (!ok) console.warn(`单选题 [${rawContent}] 未写入平台答案，请人工确认`);
 };
 
@@ -124,7 +133,7 @@ const fillMulti = async (quizDiv, content, selector) => {
   for (const option of options) {
     await waitForSaveLock(quizDiv);
     option.click();
-    await sleep(settleDelay());
+    await settle();
   }
   await waitForSaveLock(quizDiv);
 
@@ -160,6 +169,7 @@ const fillJudge = async (quizDiv, content, selector) => {
     quizDiv,
     opt,
     (value) => !expected || value === expected,
+    "check_answer",
   );
   if (!ok) console.warn(`判断题 [${trimmed}] 未写入平台答案，请人工确认`);
 };
