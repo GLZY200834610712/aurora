@@ -1,11 +1,11 @@
 {
-  "version": "1.0.1",
-  "notes": "- 修复更新检查失败时自动打开浏览器的问题\n- 更新提示改为液态玻璃弹窗，便携版一键下载并自动替换重启",
-  "pub_date": "2026-12-01T10:02:17Z",
+  "version": "1.0.2",
+  "notes": "- 更新清单改为读取 updates 分支，发布后立即生效\n- 补全单元测试：更新流程、配置同步、界面与脚本用例\n- 便携版自更新在真机端到端验证通过",
+  "pub_date": "2026-12-01T10:38:49Z",
   "platforms": {
     "windows-x86_64": {
-      "url": "https://github.com/GLZY200834610712/aurora/releases/download/v1.0.1/aurora-1.0.1-win-x64.msi",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSbnJjaS9rRDNySHc1R05LcnNGL08vakp3QXhRaUs4dSt4UTF1bVBjd3FsT3BjUk80a054NTEzWHVjTmk4RXBkaW5VZ2JwQk1MMG9nWTk3NS9wYzIrMW4wWDEzaDNUWUE0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTE5Mjg2CWZpbGU6QXVyb3JhXzEuMC4xX3g2NF96aC1DTi5tc2kJdmVyc2lvbjoxLjAuMQpKMmZESHFEU1IzdXAvY0JlWnhZZkZ3SEdNTENPTkpQVDJWcUIzRTlSVzZwTjZqN1lkZFo1dlI2UzVHOEowR3BXYkY1aldNVFhBcS9EQlNaNStCa1JBZz09Cg=="
+      "url": "https://github.com/GLZY200834610712/aurora/releases/download/v1.0.2/aurora-1.0.2-win-x64.msi",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSbnJjaS9rRDNySDZ2WTlhMDh5TXNmZXlDSjRNNnU3dGlpS2dwVERNTWJSMk4rSkFhS2hZVmNKMm53SHhmT2FRenB6WER3VE9PSFAxTzc5Q2Vab3krUUFOL1M3QmdlMVF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTIxNDkyCWZpbGU6QXVyb3JhXzEuMC4yX3g2NF96aC1DTi5tc2kJdmVyc2lvbjoxLjAuMgpZY2NMbldMS1NGbzVHaUZUamI2bDZPWFpRYzVZd2VGb0NrRlVjRFN5MGFGc1pRUWNxcndrR1dzT1prTDUybWl0Q0IvZERRZlluUEFrb0dsOEpIbUNDdz09Cg=="
     }
   }
 }
