@@ -12,6 +12,13 @@ import { QuestionType } from "./types.js";
 const SAVE_LOCK_TIMEOUT_MS = 8_000;
 const CLICK_SETTLE_MS = 120;
 
+/** 单元测试会把间隔设为 0，避免等待真实平台的保存节奏。 */
+const settleDelay = () => {
+  const override = /** @type {{__UXS_FILL_SETTLE_MS__?: number}} */ (globalThis)
+    .__UXS_FILL_SETTLE_MS__;
+  return typeof override === "number" ? override : CLICK_SETTLE_MS;
+};
+
 /** @param {Element} node */
 const answerField = (node) =>
   /** @type {HTMLInputElement|null} */ (
@@ -44,10 +51,10 @@ const clickVerified = async (node, option, verify) => {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     await waitForSaveLock(node);
     option.click();
-    await sleep(CLICK_SETTLE_MS);
+    await sleep(settleDelay());
     await waitForSaveLock(node);
     if (verify(storedAnswer(node))) return true;
-    await sleep(CLICK_SETTLE_MS);
+    await sleep(settleDelay());
   }
   return false;
 };
@@ -109,20 +116,17 @@ const fillMulti = async (quizDiv, content, selector) => {
       quizDiv.querySelector(`${selector}[data="${ch}"]`)
     );
     assert(option, `多选题未找到选项 [${ch}]，拒绝提交`);
-    return { ch, option };
+    return option;
   });
 
-  clearConflicts(
-    quizDiv,
-    ".stem_answer span.check_answer_dx",
-    (selected) => target.includes(String(selected.getAttribute("data"))),
-  );
-
-  for (const { option } of options) {
-    await clickVerified(quizDiv, option, (value) =>
-      target.every((ch) => value.includes(ch)),
-    );
+  // 与平台一致：先清空该题已有选择，再逐个点亮；每次点击后等保存锁释放。
+  clearConflicts(quizDiv, ".stem_answer span.check_answer_dx", () => false);
+  for (const option of options) {
+    await waitForSaveLock(quizDiv);
+    option.click();
+    await sleep(settleDelay());
   }
+  await waitForSaveLock(quizDiv);
 
   const stored = storedAnswer(quizDiv);
   if (!target.every((ch) => stored.includes(ch))) {

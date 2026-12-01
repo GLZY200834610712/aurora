@@ -178,9 +178,7 @@ syncBuiltinESMExports();
     },
   );
   expect(result.status, result.stderr).toBe(1);
-  expect(result.stdout).toContain(
-    "Syncing config, building, and signing 2.2.0",
-  );
+  expect(result.stdout).toMatch(/Syncing config, building, and signing \d+\.\d+\.\d+/);
   expect(result.stdout).toContain("Restored original files and Cargo.lock");
   paths.forEach((path, index) =>
     expect(readFileSync(path)).toEqual(before[index]),

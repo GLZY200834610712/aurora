@@ -137,6 +137,22 @@ jobs:
             '{version:$version,notes:$notes,pub_date:$pub_date,platforms:{"windows-x86_64":{url:$url,signature:$signature}}}' \
             > release/latest.json
 
+      - name: Refresh cache-free manifest branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          BRANCH=updates
+          if ! gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${BRANCH}" >/dev/null 2>&1; then
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f ref="refs/heads/${BRANCH}" \
+              -f sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq .object.sha)"
+          fi
+          SHA="$(gh api "repos/${GITHUB_REPOSITORY}/contents/latest.json?ref=${BRANCH}" --jq .sha 2>/dev/null || true)"
+          ARGS=(-f message="chore: manifest ${TAG}" -f content="$(base64 -w0 release/latest.json)" -f branch="${BRANCH}")
+          if [ -n "$SHA" ]; then ARGS+=(-f sha="$SHA"); fi
+          gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/latest.json" "${ARGS[@]}" >/dev/null
+
       - name: Create or update the release
         env:
           GH_TOKEN: ${{ github.token }}
