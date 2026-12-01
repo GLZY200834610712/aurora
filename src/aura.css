@@ -1,0 +1,812 @@
+/* ==========================================================================
+   Aurora — Apple-flavoured design layer for uXueScript
+   Token names are prefixed `--a-` so they never collide with the legacy
+   theme variables (`--theme-*`) that theme.ts keeps writing at runtime.
+   The tokens themselves live in aura.tokens.css so the mask WebViews can
+   share the palette without importing this file's shell paint.
+   ========================================================================== */
+
+@import "./aura.tokens.css";
+
+/* ----------------------------------------------------------------- base */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#main {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--a-font);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--a-ink);
+  background: var(--a-panel-solid);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* macOS 的键盘焦点环：只在键盘导航时出现，与鼠标点击互不干扰。
+   :where() 保持 0 特异性，组件可以按需覆盖。 */
+:where(
+  .btn,
+  .rail__item,
+  .segmented__item,
+  .switch,
+  .theme,
+  button,
+  [role="tab"],
+  a
+):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--a-accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--a-accent);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* 14 套主题的强调色深浅跨度很大（charcoal 是浅灰、gentian 是深蓝），
+   把选中底色压成一层薄色纱，正文保持 --a-ink，任何主题下都不会出现白字压浅灰。 */
+::selection {
+  color: var(--a-ink);
+  background: color-mix(in srgb, var(--a-accent) 32%, transparent);
+}
+
+/* --------------------------------------------------------------- shell */
+
+.aurora {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 90% at 8% -10%, color-mix(in srgb, var(--a-accent) 22%, transparent), transparent 62%),
+    radial-gradient(90% 70% at 108% 4%, color-mix(in srgb, var(--theme-surface, #e8dcc4) 60%, transparent), transparent 58%),
+    radial-gradient(120% 120% at 50% 120%, color-mix(in srgb, var(--a-accent) 10%, transparent), transparent 60%),
+    linear-gradient(160deg, var(--theme-surface-light, #f0ebe0) 0%, var(--theme-surface, #e8dcc4) 100%);
+}
+
+:root[data-theme-mode="dark"] .aurora {
+  background:
+    radial-gradient(120% 90% at 6% -12%, color-mix(in srgb, var(--a-accent) 18%, transparent), transparent 60%),
+    radial-gradient(90% 70% at 106% 0%, color-mix(in srgb, var(--theme-surface-light, #332b4d) 92%, transparent), transparent 62%),
+    linear-gradient(160deg, #0a0b0e 0%, color-mix(in srgb, var(--theme-surface, #211d35) 78%, #000) 100%);
+}
+
+.aurora::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.5) 0.5px, transparent 0.6px);
+  background-size: 3px 3px;
+  mix-blend-mode: overlay;
+}
+
+.shell-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  /* 右列起点即原生 Webview 的 --a-webview-left（Rust: 0.51W）。 */
+  grid-template-columns: var(--a-rail) 1fr calc(100vw - var(--a-webview-left));
+}
+
+/* ------------------------------------------------------------- titlebar */
+
+.titlebar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--a-titlebar);
+  padding: 0 18px;
+  flex: 0 0 var(--a-titlebar);
+}
+
+.titlebar__lights {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.light {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  padding: 0;
+  transition: filter 0.2s var(--a-ease), transform 0.2s var(--a-spring);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.14);
+}
+
+.light:hover {
+  filter: brightness(1.12);
+}
+
+.light:active {
+  transform: scale(0.92);
+}
+
+.light--close {
+  background: #ff5f57;
+}
+
+.light--min {
+  background: #febc2e;
+}
+
+.light--max {
+  background: #28c840;
+  opacity: 0.42;
+  cursor: default;
+}
+
+.titlebar__title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  color: var(--a-ink-2);
+  pointer-events: none;
+}
+
+.titlebar__title strong {
+  font-weight: 600;
+  color: var(--a-ink);
+}
+
+.titlebar__title span {
+  font-size: 11px;
+  color: var(--a-ink-3);
+}
+
+.titlebar__trail {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------------------------------------------------------------- rail */
+
+.rail {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 0 16px;
+}
+
+.rail__item {
+  position: relative;
+  width: 58px;
+  height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: var(--a-radius-md);
+  color: var(--a-ink-2);
+  transition: background 0.22s var(--a-ease), color 0.22s var(--a-ease),
+    transform 0.22s var(--a-spring);
+}
+
+.rail__item svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.6;
+}
+
+.rail__item span {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.rail__item:hover {
+  background: var(--a-panel-2);
+  color: var(--a-ink);
+}
+
+.rail__item:active {
+  transform: scale(0.96);
+}
+
+.rail__item.is-active {
+  color: var(--a-ink);
+  background: var(--a-panel);
+  box-shadow: var(--a-elevation-soft);
+}
+
+.rail__item.is-active svg {
+  stroke-width: 2;
+}
+
+.rail__spacer {
+  flex: 1;
+}
+
+/* --------------------------------------------------------------- panes */
+
+.pane {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 18px 20px 6px;
+  overflow: hidden;
+}
+
+.pane--right {
+  /* 右侧留白 = 视口减去左起点与宽度，槽位恰好落在 51vw..99vw，与 Rust 的 0.48W 等宽。 */
+  padding: 0 calc(100vw - var(--a-webview-left) - var(--a-webview-width)) 0 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+/* ---------------------------------------------------------------- card */
+
+.card {
+  position: relative;
+  border-radius: var(--a-radius-lg);
+  background: var(--a-panel);
+  border: 1px solid var(--a-hairline);
+  box-shadow: var(--a-elevation);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  overflow: hidden;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--a-sheen), transparent 32%);
+  opacity: 0.5;
+  mix-blend-mode: soft-light;
+}
+
+.card--flush {
+  padding: 0;
+}
+
+.card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px 10px;
+}
+
+.card__title {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.card__sub {
+  font-size: 12px;
+  color: var(--a-ink-3);
+}
+
+.card__body {
+  padding: 4px 20px 20px;
+}
+
+.card__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* -------------------------------------------------------------- scroll */
+
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+}
+
+.scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--a-ink) 18%, transparent);
+  border-radius: var(--a-radius-pill);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* -------------------------------------------------------------- text */
+
+.h1 {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  line-height: 1.18;
+}
+
+.h2 {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+}
+
+.muted {
+  color: var(--a-ink-2);
+}
+
+.tiny {
+  font-size: 12px;
+  color: var(--a-ink-3);
+}
+
+.mono {
+  font-family: var(--a-mono);
+  font-size: 11.5px;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ controls */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: var(--a-radius-pill);
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: -0.005em;
+  color: var(--a-ink);
+  background: var(--a-panel-2);
+  border: 1px solid var(--a-hairline);
+  transition: transform 0.18s var(--a-spring), background 0.18s var(--a-ease),
+    box-shadow 0.18s var(--a-ease), opacity 0.18s var(--a-ease);
+}
+
+.btn:hover {
+  background: color-mix(in srgb, var(--a-panel) 70%, var(--a-ink) 6%);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  transform: none;
+  cursor: default;
+}
+
+.btn--primary {
+  color: #fff;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--a-accent) 88%, #fff),
+    var(--a-accent)
+  );
+  border-color: color-mix(in srgb, var(--a-accent) 70%, #000);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 6px 16px -8px color-mix(in srgb, var(--a-accent) 80%, transparent);
+}
+
+.btn--primary:hover {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--a-accent) 80%, #fff),
+    color-mix(in srgb, var(--a-accent) 94%, #000)
+  );
+}
+
+/* 深色主题的强调色本身偏亮，白字会失去对比度。 */
+:root[data-theme-mode="dark"] .btn--primary {
+  color: #0b0c0e;
+  border-color: color-mix(in srgb, var(--a-accent) 60%, #000);
+}
+
+:root[data-theme-mode="dark"] .btn--primary:hover {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--a-accent) 92%, #fff),
+    color-mix(in srgb, var(--a-accent) 84%, #000)
+  );
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--a-ink-2);
+}
+
+.btn--ghost:hover {
+  background: var(--a-panel-2);
+  color: var(--a-ink);
+}
+
+.btn--icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--a-radius-xs);
+  color: var(--a-ink-2);
+  background: transparent;
+  border-color: transparent;
+}
+
+.btn--icon:hover {
+  background: var(--a-panel-2);
+  color: var(--a-ink);
+}
+
+.btn--icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.btn--sm {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+/* segmented control (iOS) */
+
+.segmented {
+  position: relative;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--a-radius-sm);
+  background: var(--a-track-2);
+  border: 1px solid var(--a-hairline);
+}
+
+.segmented__pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: var(--a-radius-xs);
+  background: var(--a-panel-solid);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 4px 10px -6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.3s var(--a-spring), width 0.3s var(--a-spring);
+  z-index: 0;
+}
+
+.segmented__item {
+  position: relative;
+  z-index: 1;
+  height: 26px;
+  padding: 0 13px;
+  border-radius: var(--a-radius-xs);
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--a-ink-2);
+  transition: color 0.2s var(--a-ease);
+  white-space: nowrap;
+}
+
+.segmented__item.is-active {
+  color: var(--a-ink);
+}
+
+/* switch (iOS) */
+
+.switch {
+  position: relative;
+  width: 50px;
+  height: 30px;
+  border-radius: var(--a-radius-pill);
+  background: var(--a-track);
+  transition: background 0.28s var(--a-ease);
+  flex: 0 0 auto;
+}
+
+.switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--a-switch-knob);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.15),
+    0 1px 1px rgba(0, 0, 0, 0.16);
+  transition: transform 0.28s var(--a-spring);
+}
+
+.switch.is-on {
+  background: linear-gradient(180deg, var(--a-success), color-mix(in srgb, var(--a-success) 86%, #000));
+}
+
+.switch.is-on .switch__knob {
+  transform: translateX(20px);
+}
+
+/* field */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field__label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--a-ink-3);
+}
+
+.field__input,
+.field__select {
+  height: 38px;
+  width: 100%;
+  padding: 0 12px;
+  border-radius: var(--a-radius-sm);
+  background: var(--a-track-2);
+  border: 1px solid var(--a-hairline);
+  color: var(--a-ink);
+  outline: none;
+  transition: border-color 0.2s var(--a-ease), background 0.2s var(--a-ease),
+    box-shadow 0.2s var(--a-ease);
+  user-select: text;
+}
+
+.field__select {
+  appearance: none;
+  padding-right: 30px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--a-ink-3) 50%),
+    linear-gradient(135deg, var(--a-ink-3) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) calc(50% + 1px),
+    calc(100% - 11px) calc(50% + 1px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.field__input:focus,
+.field__select:focus {
+  border-color: color-mix(in srgb, var(--a-accent) 70%, transparent);
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--a-accent) 18%, transparent);
+  background: var(--a-panel-solid);
+}
+
+.field__input:disabled,
+.field__select:disabled {
+  opacity: 0.55;
+}
+
+.field__hint {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--a-ink-3);
+  user-select: text;
+}
+
+/* rows */
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--a-radius-md);
+  background: var(--a-panel-2);
+  border: 1px solid var(--a-hairline);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--a-hairline);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.row__main {
+  min-width: 0;
+  flex: 1;
+}
+
+.row__title {
+  font-size: 13.5px;
+  font-weight: 550;
+}
+
+.row__hint {
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--a-ink-3);
+}
+
+/* progress */
+
+.meter {
+  position: relative;
+  height: 8px;
+  border-radius: var(--a-radius-pill);
+  background: var(--a-track);
+  overflow: hidden;
+}
+
+.meter__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--a-radius-pill);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--a-accent) 70%, #fff),
+    var(--a-accent)
+  );
+  transition: width 0.6s var(--a-ease);
+}
+
+/* status dot */
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--a-ink-3);
+  flex: 0 0 auto;
+}
+
+.dot.is-live {
+  background: var(--a-success);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--a-success) 20%, transparent);
+  animation: pulse 2s var(--a-ease) infinite;
+}
+
+.dot.is-done {
+  background: var(--a-accent);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+/* misc */
+
+.divider {
+  height: 1px;
+  background: var(--a-hairline);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--a-radius-pill);
+  font-size: 11.5px;
+  font-weight: 550;
+  color: var(--a-ink-2);
+  background: var(--a-track-2);
+  border: 1px solid var(--a-hairline);
+}
+
+.webview-hold {
+  position: relative;
+  border-radius: var(--a-radius-lg);
+  overflow: hidden;
+  background: var(--a-panel-2);
+  border: 1px solid var(--a-hairline);
+  box-shadow: var(--a-elevation-soft);
+}
+
+.webview-hold__hint {
+  position: absolute;
+  inset: auto 0 10px 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--a-ink-3);
+}
+
+/* motion */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 0.42s var(--a-ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

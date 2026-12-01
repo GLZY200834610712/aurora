@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Aurora design tokens.
+
+   Only custom properties and `color-scheme` live here, so the separate mask
+   WebViews can import the palette without inheriting the shell's paint
+   (aura.css sets an opaque body background, which would cover the page the
+   mask is supposed to overlay).
+   ========================================================================== */
+
+:root {
+  --a-font:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", "PingFang SC", "HarmonyOS Sans SC",
+    "Segoe UI Variable Text", "Microsoft YaHei UI", system-ui, sans-serif;
+  --a-mono: "SF Mono", "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+
+  /* 形状阶梯：组件只用这六档，新增层级先在这里立案。 */
+  --a-radius-2xs: 6px;
+  --a-radius-xs: 8px;
+  --a-radius-sm: 11px;
+  --a-radius-md: 16px;
+  --a-radius-lg: 22px;
+  --a-radius-xl: 30px;
+  --a-radius-pill: 999px;
+
+  --a-titlebar: 56px;
+  --a-rail: 78px;
+  --a-webview-top: 46vh;
+  --a-webview-height: 48vh;
+  /* 与 src-tauri/src/app/webview.rs 的 0.51W / 0.48W 保持同源。
+     用 vw 而非 %，因为右侧栏的 padding-right 需要以视口为基准计算留白。 */
+  --a-webview-left: 51vw;
+  --a-webview-width: 48vw;
+
+  --a-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --a-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* ---------------------------------------------------------------- light */
+
+:root,
+:root[data-theme-mode="light"] {
+  color-scheme: light;
+  --a-ink: #101114;
+  --a-ink-2: #5c6270;
+  --a-ink-3: #6b7280;
+  --a-hairline: rgba(16, 17, 20, 0.08);
+  --a-hairline-strong: rgba(16, 17, 20, 0.14);
+  --a-panel: rgba(255, 255, 255, 0.68);
+  --a-panel-solid: #fbfbfd;
+  --a-panel-2: rgba(255, 255, 255, 0.46);
+  --a-track: rgba(120, 124, 135, 0.14);
+  --a-track-2: rgba(120, 124, 135, 0.09);
+  --a-elevation:
+    0 1px 1px rgba(16, 17, 20, 0.04), 0 8px 20px -12px rgba(16, 17, 20, 0.28),
+    0 30px 60px -40px rgba(16, 17, 20, 0.5);
+  --a-elevation-soft:
+    0 1px 1px rgba(16, 17, 20, 0.03), 0 10px 24px -18px rgba(16, 17, 20, 0.32);
+  --a-sheen: rgba(255, 255, 255, 0.9);
+  --a-accent: var(--theme-brand, #0a84ff);
+  --a-success: #34c759;
+  --a-switch-knob: #ffffff;
+  --a-backdrop: rgba(16, 17, 20, 0.28);
+}
+
+/* ----------------------------------------------------------------- dark */
+
+:root[data-theme-mode="dark"] {
+  color-scheme: dark;
+  --a-ink: #f5f5f7;
+  --a-ink-2: #a6a9b4;
+  --a-ink-3: #868b97;
+  --a-hairline: rgba(255, 255, 255, 0.09);
+  --a-hairline-strong: rgba(255, 255, 255, 0.16);
+  --a-panel: rgba(30, 31, 36, 0.66);
+  --a-panel-solid: #17181c;
+  --a-panel-2: rgba(38, 39, 45, 0.5);
+  --a-track: rgba(255, 255, 255, 0.1);
+  --a-track-2: rgba(255, 255, 255, 0.06);
+  --a-elevation:
+    0 1px 1px rgba(0, 0, 0, 0.5), 0 12px 28px -16px rgba(0, 0, 0, 0.7),
+    0 40px 80px -50px rgba(0, 0, 0, 0.9);
+  --a-elevation-soft: 0 1px 1px rgba(0, 0, 0, 0.4), 0 12px 26px -20px rgba(0, 0, 0, 0.8);
+  --a-sheen: rgba(255, 255, 255, 0.06);
+  --a-accent: var(--theme-brand, #0a84ff);
+  --a-success: #30d158;
+  --a-switch-knob: #ffffff;
+  --a-backdrop: rgba(0, 0, 0, 0.52);
+}

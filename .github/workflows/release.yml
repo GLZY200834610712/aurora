@@ -1,0 +1,152 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to rebuild and publish (for example v1.0.1)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Build and publish Windows release
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies and build output
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-aurora-rust-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-aurora-rust-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Synchronize configuration and validate version
+        shell: pwsh
+        run: |
+          pnpm sync:config
+          $build = Get-Content -Raw config/build.json | ConvertFrom-Json
+          "ARTIFACT_PREFIX=$($build.app.artifact_prefix)" >> $env:GITHUB_ENV
+
+          $cargo = Get-Content -Raw src-tauri/Cargo.toml
+          $version = [regex]::Match($cargo, '(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value
+          $tag = "${{ inputs.tag || github.ref_name }}" -replace '^v', ''
+          if ([string]::IsNullOrWhiteSpace($version)) { throw "Cargo version missing" }
+          if ($version -ne $tag) { throw "Tag $tag does not match Cargo version $version" }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Build MSI (updater package) and portable executable
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) {
+            throw "Set the TAURI_SIGNING_PRIVATE_KEY repository secret before releasing"
+          }
+          pnpm tauri build --bundles msi
+
+          $release = Join-Path $env:GITHUB_WORKSPACE "release"
+          New-Item -ItemType Directory -Path $release -Force | Out-Null
+
+          $portable = "target/release/aurora.exe"
+          if (-not (Test-Path $portable)) { throw "Portable executable missing: $portable" }
+          Copy-Item $portable "$release/$($env:ARTIFACT_PREFIX)-$($env:VERSION)-win-x64.exe"
+
+          $msi = Get-ChildItem -File "target/release/bundle/msi/*$($env:VERSION)*.msi" | Select-Object -First 1
+          if ($null -eq $msi) { throw "MSI not found" }
+          if (-not (Test-Path "$($msi.FullName).sig")) { throw "MSI signature missing" }
+          Copy-Item $msi.FullName "$release/$($env:ARTIFACT_PREFIX)-$($env:VERSION)-win-x64.msi"
+          Copy-Item "$($msi.FullName).sig" "$release/$($env:ARTIFACT_PREFIX)-$($env:VERSION)-win-x64.msi.sig"
+
+      - name: Upload release packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: release/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    needs: windows
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: Generate updater manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          PREFIX="$(jq -r .app.artifact_prefix config/build.json)"
+          BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          NOTES_FILE=".github/release-notes/${TAG}.md"
+          NOTES=""
+          [ -f "$NOTES_FILE" ] && NOTES="$(cat "$NOTES_FILE")"
+          jq -n \
+            --arg version "$VERSION" \
+            --arg notes "$NOTES" \
+            --arg pub_date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg url "$BASE/$PREFIX-$VERSION-win-x64.msi" \
+            --rawfile signature "release/$PREFIX-$VERSION-win-x64.msi.sig" \
+            '{version:$version,notes:$notes,pub_date:$pub_date,platforms:{"windows-x86_64":{url:$url,signature:$signature}}}' \
+            > release/latest.json
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          NOTES_FILE=".github/release-notes/${TAG}.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --clobber
+          elif [ -f "$NOTES_FILE" ]; then
+            gh release create "$TAG" release/* --title "Aurora $TAG" --notes-file "$NOTES_FILE"
+          else
+            gh release create "$TAG" release/* --title "Aurora $TAG" --generate-notes
+          fi
