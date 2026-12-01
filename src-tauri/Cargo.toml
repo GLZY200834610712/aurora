@@ -1,7 +1,7 @@
 [package]
 name = "aurora"
 default-run = "aurora"
-version = "1.0.0"
+version = "1.0.1"
 description = "Aurora - a study workflow companion."
 authors = ["Aurora"]
 edition = "2024"

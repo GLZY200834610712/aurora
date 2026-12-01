@@ -49,7 +49,7 @@
       "icons/icon.ico"
     ]
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "plugins": {
     "uxuescript": {
       "msi": {
@@ -64,9 +64,9 @@
     },
     "updater": {
       "endpoints": [
-        "https://updates.aurora.invalid/latest.json"
+        "https://github.com/GLZY200834610712/aurora/releases/latest/download/latest.json"
       ],
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY2NDQyODU4QTM3NzU2N0EKUldSNlZuZWpXQ2hFWmlwbkVtWUVPdlhsaGxJc1VBY1V3cUswa2hRQktYYUcrRFBidE9GaGt4eXUK"
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDFGRUIzRDkwQkZDOEFENjcKUldSbnJjaS9rRDNySDczbXpMbE5ZL0JTYUUwR3NaN2JqcW9laCswa3lGZ2NiaUZieHljZ3ZDOVIK"
     }
   }
 }

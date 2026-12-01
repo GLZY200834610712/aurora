@@ -24,6 +24,7 @@
           "healthy",
           "hide_mask",
           "insert_course_meta_map",
+          "install_portable_update",
           "is_msi_install",
           "load_course_cover",
           "minimize",

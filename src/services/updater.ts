@@ -1,6 +1,5 @@
 import { Resource } from "@tauri-apps/api/core";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { commands } from "@/services/cmds";
 import { showError } from "@/services/errors";
 import { label } from "@/labels";
@@ -46,9 +45,8 @@ export async function checkForUpdates(currentVersion: string) {
     if (acceptedUpdate) {
       await showError(label("updateFailed"), error);
     } else {
-      // 更新检查失败属正常情况（离线、镜像不可用），只提示可手动前往下载页。
+      // 更新检查失败属正常情况（离线、尚未发布、镜像不可用），只记录日志。
       console.warn("检查更新失败", error, config.updater.release_url);
-      await openUrl(config.updater.release_url).catch(() => undefined);
     }
   } finally {
     try {

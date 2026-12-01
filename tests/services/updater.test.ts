@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { commands } from "@/services/cmds";
 import { showError } from "@/services/errors";
 import { checkForUpdates } from "@/services/updater";
@@ -15,7 +14,6 @@ vi.mock("@tauri-apps/api/core", () => ({
   },
 }));
 vi.mock("@tauri-apps/plugin-process", () => ({ relaunch: vi.fn() }));
-vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: vi.fn() }));
 vi.mock("@/services/errors", () => ({ showError: vi.fn() }));
 vi.mock("@/services/cmds", () => ({
   commands: {
@@ -65,7 +63,6 @@ describe("checkForUpdates", () => {
       error,
       "https://github.com/GLZY200834610712/aurora/releases/latest",
     );
-    expect(openUrl).toHaveBeenCalled();
     warn.mockRestore();
   });
 
@@ -85,7 +82,6 @@ describe("checkForUpdates", () => {
     await checkForUpdates("1.0.0");
     expect(commands.installPortableUpdate).toHaveBeenCalledWith(update.url);
     expect(commands.downloadUpdate).not.toHaveBeenCalled();
-    expect(openUrl).not.toHaveBeenCalled();
     expect(mocks.closeResource).toHaveBeenCalledOnce();
   });
 
