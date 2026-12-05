@@ -1,11 +1,11 @@
 {
-  "version": "1.0.4",
-  "notes": "- 图标改为花体大写 A，开屏同步使用花体标识与连笔全称\n- 修复设置页切换后残留面板重叠的问题，动画改为纯位移/透明度，去掉卡顿\n- 视图切换恢复弹性过冲与卡片错峰，改用更自然的缓动\n- 发布流程缓存打包工具，CI 同分支自动取消旧任务",
-  "pub_date": "2026-12-05T18:22:35Z",
-  "platforms": {
-    "windows-x86_64": {
-      "url": "https://github.com/GLZY200834610712/aurora/releases/download/v1.0.4/aurora-1.0.4-win-x64.msi",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSbnJjaS9rRDNySDAzcm1jYXN1UmxsbzVpL3I2T3Y5Y0hPUmxZTTc2OFI3aHI0cThzaUtqYktncjJ4cGF2UGVoTjNMVE00cnJvcFhRejgzUVFvZUNFZTkxcGt1cnR1WEFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NDk0OTE5CWZpbGU6QXVyb3JhXzEuMC40X3g2NF96aC1DTi5tc2kJdmVyc2lvbjoxLjAuNApyMVdLWE12ektQQTg4bU9wUW8yVkliR0JKTWRlcExFY1NjME5zeXFYOUEvM2F3NnIyaFBPZk8ycmNtUlJXSS9GWUo0RDVKTWhoMDFjeEtsdVlPWDRCQT09Cg=="
-    }
-  }
+    "version":  "1.0.6",
+    "notes":  "Aurora v1.0.6",
+    "pub_date":  "2026-12-05T18:28:48Z",
+    "platforms":  {
+                      "windows-x86_64":  {
+                                             "url":  "https://github.com/GLZY200834610712/aurora/releases/download/v1.0.6/aurora-1.0.6-win-x64.msi",
+                                             "signature":  "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSbnJjaS9rRDNySDc3UXFBK3loRWNnOXN1VzBUanFEdjdneXU3akhJSmVHOTJSOHBwelplbk92L051Yzd1cjhEOTVCaGRtdDJBYUpWSUZFVS8xd1NRU0grajUzR2lmSXc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NDk1MjkzCWZpbGU6QXVyb3JhXzEuMC42X3g2NF96aC1DTi5tc2kJdmVyc2lvbjoxLjAuNgplSnlYbmNOMFhJTzFLUzAxQzNZQ1FIRE4vWGphL1AwMmtPZEhkSWtsR3h5dDdrSnVBZWFFbDhvaVhwR0Fma0l0bW55SCtCajZwZzJtTjczcGkrWWhEdz09Cg=="
+                                         }
+                  }
 }
