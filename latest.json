@@ -1,11 +1,11 @@
 {
-  "version": "1.0.5",
-  "notes": "- 图标回到实体 A 造型，辨识度更高\n- 开屏：字母按书写方向揭开，全称逐个字母弹出\n- 三个大页面恢复吸入/放出动画：旧页缩回侧栏图标，新页从图标处长出\n- 设置页旧内容飞回自己的按钮",
-  "pub_date": "2026-12-05T18:30:08Z",
-  "platforms": {
-    "windows-x86_64": {
-      "url": "https://github.com/GLZY200834610712/aurora/releases/download/v1.0.5/aurora-1.0.5-win-x64.msi",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSbnJjaS9rRDNySDZEdUdpbDN0NlFMZklobGVmcldkWHZRZ1ZQR2QyRzc0dUF0ZVM0T3ZRSmFCWXZzTjdJdEtMMXJwcUhuSjRYMjNoTTFtNGJ3TVEzSVpnc3k5cW5KdlFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NDk1MzY3CWZpbGU6QXVyb3JhXzEuMC41X3g2NF96aC1DTi5tc2kJdmVyc2lvbjoxLjAuNQpTVmRuUFRuSVM3UEV0NnZkNTFIL0ovdkpvSE9KQUp0dW51azFHdEt3aGtpbFN2YVc1SklXREVsaHd0eXUyYlluSTAzQk5Nc2lBZ2hEdDZqdzVUY1hEdz09Cg=="
-    }
-  }
+    "version":  "1.0.7",
+    "notes":  "Aurora v1.0.7",
+    "pub_date":  "2026-12-05T18:33:14Z",
+    "platforms":  {
+                      "windows-x86_64":  {
+                                             "url":  "https://github.com/GLZY200834610712/aurora/releases/download/v1.0.7/aurora-1.0.7-win-x64.msi",
+                                             "signature":  "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSbnJjaS9rRDNySDNlRTY5aXkrejdMQ1J4aDZ1ckNuM2xwOVBKTVA2ZGtQNHhrdmcrZGtpaU8vRTBhTldpU3MyaWRPenZ0ck5ScFQ1TkpFbVJEaG9wUmtncWwzcXZMREE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NDk1NTk0CWZpbGU6QXVyb3JhXzEuMC43X3g2NF96aC1DTi5tc2kJdmVyc2lvbjoxLjAuNwpXWHNCYytHTCtBSlM2elp1K3doWkhTSmNwRnR2WmdKWStaN1BtcWVsV3JLamtla2VrWjdMMFFlUFpENE1QK0VMQlhSRERqdmJlbUFJa0tLU1F1QjhBQT09Cg=="
+                                         }
+                  }
 }
