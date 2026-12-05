@@ -52,7 +52,7 @@ const onSelect = ({
   const home = rel(prevRect ?? rect);
   const origin = rel(rect);
 
-  out.style.display = "block";
+  out.style.visibility = "visible";
   out.style.pointerEvents = "none";
   const collapse = out.animate(
     [
@@ -62,7 +62,8 @@ const onSelect = ({
     { duration: 220, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
   );
   collapse.onfinish = () => {
-    out.style.display = "none";
+    out.style.visibility = "";
+    out.style.pointerEvents = "";
     out.getAnimations().forEach((animation) => animation.cancel());
   };
 
@@ -243,7 +244,7 @@ onMounted(async () => {
     <div class="card settings__card">
       <div ref="stageRef" class="tab-stage">
         <!-- 模型 -->
-        <div v-show="tab === 0" class="form tab-panel scroll">
+        <div class="form tab-panel scroll" :class="{ 'is-active': tab === 0 }">
           <div class="rows">
             <div class="row">
               <div class="row__main">
@@ -358,7 +359,7 @@ onMounted(async () => {
         </div>
 
         <!-- 课程 -->
-        <div v-show="tab === 1" class="form tab-panel scroll">
+        <div class="form tab-panel scroll" :class="{ 'is-active': tab === 1 }">
           <div class="rows">
             <div class="row">
               <div class="row__main">
@@ -408,7 +409,7 @@ onMounted(async () => {
         </div>
 
         <!-- 主题 -->
-        <div v-show="tab === 2" class="themes tab-panel scroll">
+        <div class="themes tab-panel scroll" :class="{ 'is-active': tab === 2 }">
           <button
             v-for="name in themeNames"
             :key="name"
@@ -424,7 +425,7 @@ onMounted(async () => {
         </div>
 
         <!-- 通用 -->
-        <div v-show="tab === 3" class="form tab-panel scroll">
+        <div class="form tab-panel scroll" :class="{ 'is-active': tab === 3 }">
           <div class="rows">
             <div class="row">
               <div class="row__main">
@@ -544,7 +545,16 @@ onMounted(async () => {
   overflow-y: auto;
   overscroll-behavior-y: contain;
   will-change: transform, opacity;
-  contain: layout paint;
+  /* 非活动面板彻底不接收事件，避免动画结束后挡住点击 */
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.tab-panel.is-active {
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
 }
 
 .form {

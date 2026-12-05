@@ -1,7 +1,7 @@
 {
   "name": "aurora",
   "private": true,
-  "version": "1.0.6",
+  "version": "1.0.8",
   "type": "module",
   "scripts": {
     "lint:scripts": "eslint injected tests/scripts scripts/build-scripts.mjs scripts/dev.mjs scripts/script-aliases.mjs",

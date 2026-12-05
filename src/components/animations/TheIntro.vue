@@ -10,6 +10,9 @@ const stage = ref<HTMLElement | null>(null);
 const mark = ref<HTMLElement | null>(null);
 const sweep = ref<HTMLElement | null>(null);
 const letter = ref<HTMLElement | null>(null);
+const meniscus = ref<HTMLElement | null>(null);
+const sheen = ref<HTMLElement | null>(null);
+const ripple = ref<HTMLElement | null>(null);
 const letters = ref<HTMLElement[]>([]);
 const timeline = gsap.timeline();
 
@@ -19,17 +22,47 @@ onMounted(async () => {
   timeline
     .fromTo(
       mark.value,
-      { scale: 0.9, opacity: 0 },
-      { scale: 1, opacity: 1, duration: 0.5, ease: "power3.out" },
+      { scale: 0.84, rotate: -7, opacity: 0 },
+      {
+        scale: 1,
+        rotate: 0,
+        opacity: 1,
+        duration: 0.95,
+        ease: "elastic.out(1, 0.62)",
+      },
       0,
     )
-    // 像被一笔写出来：从左到右揭开字母
+    .fromTo(
+      sheen.value,
+      { rotate: 38, opacity: 0 },
+      { rotate: -6, opacity: 0.75, duration: 1.05, ease: "power3.out" },
+      0.05,
+    )
+    .fromTo(
+      ripple.value,
+      { scale: 0.6, opacity: 0.55 },
+      { scale: 1.9, opacity: 0, duration: 0.9, ease: "power2.out" },
+      0.12,
+    )
+    // 液体从底部漫上来把字母填满
     .fromTo(
       letter.value,
-      { clipPath: "inset(0 100% 0 0)" },
-      { clipPath: "inset(0 0% 0 0)", duration: 0.75, ease: "power2.inOut" },
-      0.18,
+      { clipPath: "inset(100% 0 0 0)", yPercent: 6 },
+      {
+        clipPath: "inset(0% 0 0 0)",
+        yPercent: 0,
+        duration: 0.78,
+        ease: "power3.inOut",
+      },
+      0.2,
     )
+    .fromTo(
+      meniscus.value,
+      { top: "100%", opacity: 0 },
+      { top: "0%", opacity: 1, duration: 0.78, ease: "power3.inOut" },
+      0.2,
+    )
+    .to(meniscus.value, { opacity: 0, duration: 0.3, ease: "power1.out" }, 0.98)
     .fromTo(
       sweep.value,
       { xPercent: -160, opacity: 0 },
@@ -78,9 +111,14 @@ onUnmounted(() => timeline.kill());
     <div ref="stage" class="stage">
       <div class="mark-wrap">
         <span class="mark-glow" aria-hidden="true" />
-        <div ref="mark" class="mark">
-          <span ref="sweep" class="mark__sweep" aria-hidden="true" />
-          <span ref="letter" class="mark__letter">A</span>
+        <div class="mark-box">
+          <span ref="ripple" class="mark__ripple" aria-hidden="true" />
+          <div ref="mark" class="mark">
+            <span ref="sheen" class="mark__sheen" aria-hidden="true" />
+            <span ref="sweep" class="mark__sweep" aria-hidden="true" />
+            <span ref="letter" class="mark__letter">A</span>
+            <span ref="meniscus" class="mark__meniscus" aria-hidden="true" />
+          </div>
         </div>
       </div>
 
@@ -212,6 +250,37 @@ onUnmounted(() => timeline.kill());
   pointer-events: none;
 }
 
+.mark-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.mark__ripple {
+  position: absolute;
+  width: min(22vmin, 184px);
+  aspect-ratio: 1;
+  border-radius: 30%;
+  border: 1px solid rgba(140, 210, 255, 0.5);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mark__sheen {
+  position: absolute;
+  inset: -30% -10% auto;
+  height: 120%;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 70%
+  );
+  filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+}
+
 .mark {
   position: relative;
   width: min(22vmin, 184px);
@@ -235,7 +304,24 @@ onUnmounted(() => timeline.kill());
   line-height: 1;
   color: #fff;
   text-shadow: 0 8px 22px rgba(4, 24, 40, 0.35);
-  will-change: clip-path;
+  will-change: clip-path, transform;
+}
+
+.mark__meniscus {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(190, 240, 255, 0.95),
+    transparent
+  );
+  filter: blur(0.6px);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .mark__sweep {

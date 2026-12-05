@@ -1,5 +1,5 @@
 {
-    "version":  "1.0.6",
+    "version":  "1.0.8",
     "app":  {
                 "name":  "aurora",
                 "artifact_prefix":  "aurora",

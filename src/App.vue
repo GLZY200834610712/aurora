@@ -38,7 +38,7 @@ const animateViews = (from: number, to: number) => {
   const incoming = panes[to];
   if (!out || !incoming) return;
 
-  out.style.display = "flex";
+  out.style.visibility = "visible";
   out.style.pointerEvents = "none";
   const fade = out.animate(
     [
@@ -48,7 +48,7 @@ const animateViews = (from: number, to: number) => {
     { duration: 220, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
   );
   fade.onfinish = () => {
-    out.style.display = "none";
+    out.style.visibility = "";
     out.style.pointerEvents = "";
     out.getAnimations().forEach((animation) => animation.cancel());
   };
@@ -138,13 +138,13 @@ const languageLabel = () => (labelLanguage.value === "zh" ? "中文" : "EN");
       <div class="pane" :class="{ 'is-hidden': !ready }">
         <span :key="view" class="pane-beam" aria-hidden="true" />
         <div ref="stageRef" class="view-stage">
-          <div v-show="view === 'course'" class="view-pane">
+          <div class="view-pane" :class="{ 'is-active': view === 'course' }">
             <CourseView @navigate="goTo" />
           </div>
-          <div v-show="view === 'settings'" class="view-pane">
+          <div class="view-pane" :class="{ 'is-active': view === 'settings' }">
             <SettingsView />
           </div>
-          <div v-show="view === 'guide'" class="view-pane">
+          <div class="view-pane" :class="{ 'is-active': view === 'guide' }">
             <GuideView />
           </div>
         </div>
@@ -178,12 +178,22 @@ const languageLabel = () => (labelLanguage.value === "zh" ? "中文" : "EN");
 }
 
 .view-pane {
-  position: relative;
+  position: absolute;
+  inset: 0;
   height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
   will-change: transform, opacity;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.view-pane.is-active {
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
 }
 
 /* 右列宽度、留白与左起点由 aura.css 依据 --a-webview-left/width 计算；
