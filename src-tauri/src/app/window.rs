@@ -50,7 +50,7 @@ async fn close(window: Window) {
 /// Run the same exit animation and state flush before an updater exits the process directly.
 pub async fn prepare_exit(window: &Window) {
     tokio::join!(
-        tokio::time::sleep(Duration::from_millis(750)),
+        tokio::time::sleep(Duration::from_millis(1150)),
         notify_exit_animation(window),
         flush_app_state(),
     );

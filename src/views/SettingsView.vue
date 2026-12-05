@@ -17,6 +17,76 @@ import { label as t } from "@/labels";
 
 const tabs = computed(() => [t("tabApi"), t("tabCourse"), t("tabTheme"), t("tabGeneral")]);
 const tab = ref(0);
+const stageRef = ref<HTMLElement | null>(null);
+
+/**
+ * 切换分段：旧面板缩成一点飞回被点击的按钮，新面板再从按钮处展开。
+ * 用 Web Animations 而不是 CSS 过渡，才能拿到按钮与面板的相对位置。
+ */
+const onSelect = ({ index, rect }: { index: number; rect: DOMRect }) => {
+  const from = tab.value;
+  if (index === from) return;
+  const stage = stageRef.value;
+  tab.value = index;
+  if (!stage) return;
+
+  const panels = Array.from(stage.querySelectorAll<HTMLElement>(".tab-panel"));
+  const out = panels[from];
+  const incoming = panels[index];
+  if (!out || !incoming) return;
+
+  const box = stage.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2 - (box.left + box.width / 2);
+  const cy = rect.top + rect.height / 2 - (box.top + box.height / 2);
+
+  out.style.display = "block";
+  out.style.pointerEvents = "none";
+  const collapse = out.animate(
+    [
+      { transform: "none", opacity: 1, filter: "blur(0px)" },
+      {
+        transform: `translate(${cx}px, ${cy}px) scale(0.06)`,
+        opacity: 0,
+        filter: "blur(8px)",
+      },
+    ],
+    { duration: 250, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
+  );
+  collapse.onfinish = () => {
+    out.style.display = "";
+    out.getAnimations().forEach((animation) => animation.cancel());
+  };
+
+  incoming.animate(
+    [
+      {
+        transform: `translate(${cx}px, ${cy}px) scale(0.08)`,
+        opacity: 0,
+        filter: "blur(10px)",
+      },
+      { transform: "none", opacity: 1, filter: "blur(0px)" },
+    ],
+    {
+      duration: 520,
+      delay: 70,
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      fill: "both",
+    },
+  );
+
+  const puff = document.createElement("span");
+  puff.className = "tab-puff";
+  puff.style.setProperty("--x", `${cx}px`);
+  puff.style.setProperty("--y", `${cy}px`);
+  stage.appendChild(puff);
+  puff.animate(
+    [
+      { transform: `translate(${cx}px, ${cy}px) scale(0.25)`, opacity: 0.5 },
+      { transform: `translate(${cx}px, ${cy}px) scale(1.7)`, opacity: 0 },
+    ],
+    { duration: 520, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+  ).onfinish = () => puff.remove();
+};
 
 /* ------------------------------------------------------------- 模型 */
 
@@ -159,16 +229,16 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="settings rise">
+  <div class="settings">
     <div class="settings__head">
       <h2 class="h2">{{ t("configuration") }}</h2>
-      <Segmented v-model="tab" :items="tabs" />
+      <Segmented :model-value="tab" :items="tabs" @select="onSelect" />
     </div>
 
     <div class="card settings__card">
-      <div class="settings__scroll scroll">
+      <div ref="stageRef" class="tab-stage">
         <!-- 模型 -->
-        <div v-if="tab === 0" class="form">
+        <div v-show="tab === 0" class="form tab-panel scroll">
           <div class="rows">
             <div class="row">
               <div class="row__main">
@@ -283,7 +353,7 @@ onMounted(async () => {
         </div>
 
         <!-- 课程 -->
-        <div v-else-if="tab === 1" class="form">
+        <div v-show="tab === 1" class="form tab-panel scroll">
           <div class="rows">
             <div class="row">
               <div class="row__main">
@@ -333,7 +403,7 @@ onMounted(async () => {
         </div>
 
         <!-- 主题 -->
-        <div v-else-if="tab === 2" class="themes">
+        <div v-show="tab === 2" class="themes tab-panel scroll">
           <button
             v-for="name in themeNames"
             :key="name"
@@ -349,7 +419,7 @@ onMounted(async () => {
         </div>
 
         <!-- 通用 -->
-        <div v-else class="form">
+        <div v-show="tab === 3" class="form tab-panel scroll">
           <div class="rows">
             <div class="row">
               <div class="row__main">
@@ -455,10 +525,20 @@ onMounted(async () => {
   flex-direction: column;
 }
 
-.settings__scroll {
+.tab-stage {
+  position: relative;
   flex: 1;
   min-height: 0;
+  overflow: hidden;
+}
+
+.tab-panel {
+  position: absolute;
+  inset: 0;
   padding: 18px 20px 6px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  will-change: transform, opacity, filter;
 }
 
 .form {
@@ -546,5 +626,22 @@ onMounted(async () => {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   opacity: 0.72;
+}
+
+.tab-puff {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140px;
+  height: 140px;
+  margin: -70px 0 0 -70px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--a-accent) 45%, transparent) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 5;
 }
 </style>

@@ -33,7 +33,7 @@ const sections = [
 </script>
 
 <template>
-  <div class="guide rise">
+  <div class="guide">
     <article class="card guide__card">
       <div class="guide__scroll scroll">
         <header class="guide__hero">

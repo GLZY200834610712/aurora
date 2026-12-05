@@ -810,3 +810,203 @@ a:hover {
     transition-duration: 0.001ms !important;
   }
 }
+
+
+/* ---------------------------------------------------- view transitions */
+
+.pane {
+  position: relative;
+}
+
+.view-forward-enter-active,
+.view-back-enter-active {
+  transition:
+    opacity 0.34s var(--a-ease),
+    transform 0.46s cubic-bezier(0.32, 0.72, 0, 1),
+    filter 0.34s var(--a-ease);
+}
+
+.view-forward-leave-active,
+.view-back-leave-active {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 0.18s ease,
+    transform 0.28s var(--a-ease),
+    filter 0.18s ease;
+}
+
+.view-forward-enter-from {
+  opacity: 0;
+  transform: translate3d(28px, 0, 0) scale(0.985);
+  filter: blur(8px);
+}
+
+.view-forward-leave-to {
+  opacity: 0;
+  transform: translate3d(-18px, 0, 0) scale(0.99);
+  filter: blur(6px);
+}
+
+.view-back-enter-from {
+  opacity: 0;
+  transform: translate3d(-28px, 0, 0) scale(0.985);
+  filter: blur(8px);
+}
+
+.view-back-leave-to {
+  opacity: 0;
+  transform: translate3d(18px, 0, 0) scale(0.99);
+  filter: blur(6px);
+}
+
+/* --------------------------------------------------- micro-interactions */
+
+.rail__item svg {
+  transition: transform 0.4s var(--a-spring);
+}
+
+.rail__item:hover svg {
+  transform: scale(1.1);
+}
+
+.rail__item.is-active svg {
+  transform: scale(1.06);
+}
+
+.card {
+  transition:
+    transform 0.36s var(--a-ease),
+    box-shadow 0.36s var(--a-ease);
+}
+
+.btn,
+.segmented__item,
+.rail__item,
+.pill,
+:is(button) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(.btn, .rail__item, .segmented__item, .pill, .stepper__btn):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--a-accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.segmented__item {
+  transition:
+    color 0.22s var(--a-ease),
+    transform 0.3s var(--a-spring);
+}
+
+.segmented__item:active {
+  transform: scale(0.97);
+}
+
+.meter__fill {
+  transition: width 0.7s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-forward-enter-active,
+  .view-back-enter-active,
+  .view-forward-leave-active,
+  .view-back-leave-active {
+    transition-duration: 0.001ms;
+  }
+}
+
+
+/* ------------------------------------------------- staggered card entry */
+
+.view-forward-enter-active .card,
+.view-back-enter-active .card {
+  animation: card-in 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.view-forward-enter-active .card:nth-child(2),
+.view-back-enter-active .card:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.view-forward-enter-active .card:nth-child(3),
+.view-back-enter-active .card:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.view-forward-enter-active .card:nth-child(4),
+.view-back-enter-active .card:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* 顶部光带：切换视图时掠过一条高光 */
+.pane-beam {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 0;
+  height: 2px;
+  border-radius: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--a-accent) 70%, #fff),
+    transparent
+  );
+  filter: blur(0.5px);
+  opacity: 0;
+  animation: pane-beam 0.62s var(--a-ease) both;
+}
+
+@keyframes pane-beam {
+  0% {
+    opacity: 0;
+    transform: translateX(-6%) scaleX(0.7);
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(6%) scaleX(1.08);
+  }
+}
+
+.rail__item.is-active svg {
+  animation: rail-pop 0.55s var(--a-spring) both;
+}
+
+@keyframes rail-pop {
+  0% {
+    transform: scale(0.86);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-forward-enter-active .card,
+  .view-back-enter-active .card,
+  .pane-beam,
+  .rail__item.is-active svg {
+    animation: none;
+  }
+}

@@ -15,6 +15,14 @@ import { checkForUpdates } from "@/services/updater";
 import appConfig from "../src-tauri/tauri.conf.json";
 
 const view = ref<AuroraView>("course");
+const order: AuroraView[] = ["course", "settings", "guide"];
+const transitionName = ref("view-forward");
+const goTo = (next: AuroraView) => {
+  if (next === view.value) return;
+  transitionName.value =
+    order.indexOf(next) >= order.indexOf(view.value) ? "view-forward" : "view-back";
+  view.value = next;
+};
 const ready = ref(false);
 
 const initialView = (): AuroraView => {
@@ -67,10 +75,11 @@ const languageLabel = () => (labelLanguage.value === "zh" ? "中文" : "EN");
     <TitleBar :subtitle="languageLabel()" />
 
     <div class="shell-body">
-      <Rail v-model="view" />
+      <Rail :model-value="view" @update:model-value="goTo" />
 
       <div class="pane" :class="{ 'is-hidden': !ready }">
-        <CourseView v-if="view === 'course'" @navigate="view = $event" />
+        <span :key="view" class="pane-beam" aria-hidden="true" />
+        <CourseView v-if="view === 'course'" @navigate="goTo" />
         <SettingsView v-else-if="view === 'settings'" />
         <GuideView v-else />
       </div>
