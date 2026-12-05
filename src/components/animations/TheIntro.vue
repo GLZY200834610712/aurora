@@ -9,10 +9,9 @@ const root = ref<HTMLElement | null>(null);
 const stage = ref<HTMLElement | null>(null);
 const mark = ref<HTMLElement | null>(null);
 const sweep = ref<HTMLElement | null>(null);
-const letters = ref<HTMLElement[]>([]);
+const wordmark = ref<HTMLElement | null>(null);
 const timeline = gsap.timeline();
 
-const word = "Aurora";
 
 onMounted(async () => {
   timeline
@@ -35,17 +34,16 @@ onMounted(async () => {
       0.32,
     )
     .fromTo(
-      letters.value,
-      { yPercent: 120, opacity: 0, filter: "blur(10px)" },
+      wordmark.value,
+      { clipPath: "inset(0 0 100% 0)", y: 18, opacity: 0 },
       {
-        yPercent: 0,
+        clipPath: "inset(0 0 -8% 0)",
+        y: 0,
         opacity: 1,
-        filter: "blur(0px)",
-        duration: 0.85,
+        duration: 0.95,
         ease: "expo.out",
-        stagger: 0.055,
       },
-      0.34,
+      0.32,
     );
 
   await timeline.then(() => commands.showContent());
@@ -84,17 +82,7 @@ onUnmounted(() => timeline.kill());
         </div>
       </div>
 
-      <h1 class="wordmark" :aria-label="word">
-        <span
-          v-for="(char, index) in word.split('')"
-          :key="index"
-          ref="letters"
-          class="wordmark__char"
-          aria-hidden="true"
-        >
-          {{ char }}
-        </span>
-      </h1>
+      <h1 ref="wordmark" class="wordmark">Aurora</h1>
     </div>
   </div>
 </template>
@@ -230,9 +218,9 @@ onUnmounted(() => timeline.kill());
 }
 
 .mark__letter {
-  font-size: min(11.5vmin, 96px);
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-family: "Lucida Calligraphy", "Segoe Script", cursive;
+  font-size: min(13vmin, 108px);
+  line-height: 1;
   color: #fff;
   text-shadow: 0 8px 22px rgba(4, 24, 40, 0.45);
 }
@@ -257,16 +245,10 @@ onUnmounted(() => timeline.kill());
 }
 
 .wordmark {
-  display: flex;
-  margin: 6px 0 0;
-  font-size: min(6.4vmin, 46px);
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1.1;
-}
-
-.wordmark__char {
-  display: inline-block;
-  will-change: transform, opacity, filter;
+  margin: 4px 0 0;
+  font-family: "Lucida Calligraphy", "Segoe Script", cursive;
+  font-size: min(8vmin, 58px);
+  line-height: 1.2;
+  will-change: clip-path, transform, opacity;
 }
 </style>

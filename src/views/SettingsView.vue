@@ -43,32 +43,24 @@ const onSelect = ({ index, rect }: { index: number; rect: DOMRect }) => {
   out.style.pointerEvents = "none";
   const collapse = out.animate(
     [
-      { transform: "none", opacity: 1, filter: "blur(0px)" },
-      {
-        transform: `translate(${cx}px, ${cy}px) scale(0.06)`,
-        opacity: 0,
-        filter: "blur(8px)",
-      },
+      { transform: "none", opacity: 1 },
+      { transform: `translate(${cx}px, ${cy}px) scale(0.08)`, opacity: 0 },
     ],
-    { duration: 250, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
+    { duration: 220, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
   );
   collapse.onfinish = () => {
-    out.style.display = "";
+    out.style.display = "none";
     out.getAnimations().forEach((animation) => animation.cancel());
   };
 
   incoming.animate(
     [
-      {
-        transform: `translate(${cx}px, ${cy}px) scale(0.08)`,
-        opacity: 0,
-        filter: "blur(10px)",
-      },
-      { transform: "none", opacity: 1, filter: "blur(0px)" },
+      { transform: `translate(${cx}px, ${cy}px) scale(0.1)`, opacity: 0 },
+      { transform: "none", opacity: 1 },
     ],
     {
-      duration: 520,
-      delay: 70,
+      duration: 460,
+      delay: 60,
       easing: "cubic-bezier(0.16, 1, 0.3, 1)",
       fill: "both",
     },
@@ -538,7 +530,8 @@ onMounted(async () => {
   padding: 18px 20px 6px;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
+  contain: layout paint;
 }
 
 .form {
