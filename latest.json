@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2",
-  "notes": "- 更新清单改为读取 updates 分支，发布后立即生效\n- 补全单元测试：更新流程、配置同步、界面与脚本用例\n- 便携版自更新在真机端到端验证通过",
-  "pub_date": "2026-12-01T10:38:49Z",
+  "version": "1.0.3",
+  "notes": "- 全新开屏动画：极光背景缓慢流动，图标光扫过后字标逐字弹入，去掉副标题\n- 重绘应用图标：深蓝到青的极光渐变 + 白色 A\n- 设置页分段切换：旧面板缩成一点飞回按钮，新面板从按钮处展开，带一圈光斑\n- 视图切换：方向感知滑动 + 卡片错峰入场 + 顶部光带，侧栏图标弹跳\n- 退出动画重做：边缘压暗收束、图标亮起后收成一点，替代原本的黑幕渐隐",
+  "pub_date": "2026-12-05T18:09:42Z",
   "platforms": {
     "windows-x86_64": {
-      "url": "https://github.com/GLZY200834610712/aurora/releases/download/v1.0.2/aurora-1.0.2-win-x64.msi",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSbnJjaS9rRDNySDZ2WTlhMDh5TXNmZXlDSjRNNnU3dGlpS2dwVERNTWJSMk4rSkFhS2hZVmNKMm53SHhmT2FRenB6WER3VE9PSFAxTzc5Q2Vab3krUUFOL1M3QmdlMVF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTIxNDkyCWZpbGU6QXVyb3JhXzEuMC4yX3g2NF96aC1DTi5tc2kJdmVyc2lvbjoxLjAuMgpZY2NMbldMS1NGbzVHaUZUamI2bDZPWFpRYzVZd2VGb0NrRlVjRFN5MGFGc1pRUWNxcndrR1dzT1prTDUybWl0Q0IvZERRZlluUEFrb0dsOEpIbUNDdz09Cg=="
+      "url": "https://github.com/GLZY200834610712/aurora/releases/download/v1.0.3/aurora-1.0.3-win-x64.msi",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSbnJjaS9rRDNySDRhb1VXRUFhSGNudUNjYlNFMlA3MTBKV3Y5cFR3N3JLTTJIeUEyUUQ3Y2lyNFhTRUFDTElSUEEwQUtGWHJHRXkyU2FyRitXaDVFelVWdGgwNGEvV2c4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NDk0MTQ4CWZpbGU6QXVyb3JhXzEuMC4zX3g2NF96aC1DTi5tc2kJdmVyc2lvbjoxLjAuMwpXRGQyQkFGSk1QZHZQTHUrcFVRL0pXUTcyQXBaeld3cDM5c1ppQWlicGo5TTBqWUM1TElaYjhkTHBPRHdadlRURHB2V24yVi9wTVk2WjU5Qzl6ZTFDZz09Cg=="
     }
   }
 }
