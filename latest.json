@@ -1,11 +1,11 @@
 {
-    "version":  "1.0.7",
-    "notes":  "Aurora v1.0.7",
-    "pub_date":  "2026-12-05T18:33:14Z",
+    "version":  "1.0.8",
+    "notes":  "Aurora v1.0.8",
+    "pub_date":  "2026-12-05T18:37:37Z",
     "platforms":  {
                       "windows-x86_64":  {
-                                             "url":  "https://github.com/GLZY200834610712/aurora/releases/download/v1.0.7/aurora-1.0.7-win-x64.msi",
-                                             "signature":  "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSbnJjaS9rRDNySDNlRTY5aXkrejdMQ1J4aDZ1ckNuM2xwOVBKTVA2ZGtQNHhrdmcrZGtpaU8vRTBhTldpU3MyaWRPenZ0ck5ScFQ1TkpFbVJEaG9wUmtncWwzcXZMREE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NDk1NTk0CWZpbGU6QXVyb3JhXzEuMC43X3g2NF96aC1DTi5tc2kJdmVyc2lvbjoxLjAuNwpXWHNCYytHTCtBSlM2elp1K3doWkhTSmNwRnR2WmdKWStaN1BtcWVsV3JLamtla2VrWjdMMFFlUFpENE1QK0VMQlhSRERqdmJlbUFJa0tLU1F1QjhBQT09Cg=="
+                                             "url":  "https://github.com/GLZY200834610712/aurora/releases/download/v1.0.8/aurora-1.0.8-win-x64.msi",
+                                             "signature":  "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSbnJjaS9rRDNySHdxaVAzSVJETDVLem85Z3hJRklvcTg2Vm1wZkhwd2xkbFFNbFB5a25wUHJZeFpob0d1eW5YUGZXZExNdnVINENjSyt4S2wvcXVMVDY2RUZqU25neEFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NDk1ODU3CWZpbGU6QXVyb3JhXzEuMC44X3g2NF96aC1DTi5tc2kJdmVyc2lvbjoxLjAuOApQYlh4NmRYdTVGV0VRZnBwWWFORnVKZUJzMGgrWnJmTE4yaTVYYmhSSHhvTjhDaUJSWGhUQ2hvc1A5ZjVNOHR0WUJDTGpteklMSkx5cGY0M0owbE1EZz09Cg=="
                                          }
                   }
 }
