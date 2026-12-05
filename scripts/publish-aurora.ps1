@@ -165,7 +165,9 @@ if (-not $sha) {
 }
 $body = @{ message = "chore: manifest $tag"; content = $content; branch = 'updates' }
 if ($sha) { $body.sha = $sha }
-$body | ConvertTo-Json | gh api -X PUT "repos/$repoSlug/contents/latest.json" --input - *> $null
+$bodyPath = Join-Path $env:TEMP 'aurora-manifest-body.json'
+[IO.File]::WriteAllText($bodyPath, ($body | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
+gh api -X PUT "repos/$repoSlug/contents/latest.json" --input $bodyPath *> $null
 
 Step '完成'
 Write-Host "Release: https://github.com/$repoSlug/releases/tag/$tag" -ForegroundColor Green
