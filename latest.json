@@ -1,11 +1,11 @@
 {
-  "version": "1.0.3",
-  "notes": "- 全新开屏动画：极光背景缓慢流动，图标光扫过后字标逐字弹入，去掉副标题\n- 重绘应用图标：深蓝到青的极光渐变 + 白色 A\n- 设置页分段切换：旧面板缩成一点飞回按钮，新面板从按钮处展开，带一圈光斑\n- 视图切换：方向感知滑动 + 卡片错峰入场 + 顶部光带，侧栏图标弹跳\n- 退出动画重做：边缘压暗收束、图标亮起后收成一点，替代原本的黑幕渐隐",
-  "pub_date": "2026-12-05T18:09:42Z",
+  "version": "1.0.4",
+  "notes": "- 图标改为花体大写 A，开屏同步使用花体标识与连笔全称\n- 修复设置页切换后残留面板重叠的问题，动画改为纯位移/透明度，去掉卡顿\n- 视图切换恢复弹性过冲与卡片错峰，改用更自然的缓动\n- 发布流程缓存打包工具，CI 同分支自动取消旧任务",
+  "pub_date": "2026-12-05T18:22:35Z",
   "platforms": {
     "windows-x86_64": {
-      "url": "https://github.com/GLZY200834610712/aurora/releases/download/v1.0.3/aurora-1.0.3-win-x64.msi",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSbnJjaS9rRDNySDRhb1VXRUFhSGNudUNjYlNFMlA3MTBKV3Y5cFR3N3JLTTJIeUEyUUQ3Y2lyNFhTRUFDTElSUEEwQUtGWHJHRXkyU2FyRitXaDVFelVWdGgwNGEvV2c4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NDk0MTQ4CWZpbGU6QXVyb3JhXzEuMC4zX3g2NF96aC1DTi5tc2kJdmVyc2lvbjoxLjAuMwpXRGQyQkFGSk1QZHZQTHUrcFVRL0pXUTcyQXBaeld3cDM5c1ppQWlicGo5TTBqWUM1TElaYjhkTHBPRHdadlRURHB2V24yVi9wTVk2WjU5Qzl6ZTFDZz09Cg=="
+      "url": "https://github.com/GLZY200834610712/aurora/releases/download/v1.0.4/aurora-1.0.4-win-x64.msi",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSbnJjaS9rRDNySDAzcm1jYXN1UmxsbzVpL3I2T3Y5Y0hPUmxZTTc2OFI3aHI0cThzaUtqYktncjJ4cGF2UGVoTjNMVE00cnJvcFhRejgzUVFvZUNFZTkxcGt1cnR1WEFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NDk0OTE5CWZpbGU6QXVyb3JhXzEuMC40X3g2NF96aC1DTi5tc2kJdmVyc2lvbjoxLjAuNApyMVdLWE12ektQQTg4bU9wUW8yVkliR0JKTWRlcExFY1NjME5zeXFYOUEvM2F3NnIyaFBPZk8ycmNtUlJXSS9GWUo0RDVKTWhoMDFjeEtsdVlPWDRCQT09Cg=="
     }
   }
 }
