@@ -26,21 +26,11 @@ const initialView = (): AuroraView => {
 };
 view.value = initialView();
 
-const railRect = (index: number): DOMRect => {
-  const items = document.querySelectorAll<HTMLElement>(".rail__item");
-  return items[index]?.getBoundingClientRect() ?? new DOMRect();
-};
-
 /**
- * 大视图切换：旧页面缩回它自己的侧栏图标，新页面从被点的图标里长出来。
- * 用 Web Animations 才能拿到图标与内容区的相对位置。
+ * 大界面切换：柔和的交叉淡入 + 轻微位移，不做缩进图标那种飞入飞出。
+ * 旧的先淡出并轻微上移，新的从下方 12px 处淡入，带上 60ms 的重叠。
  */
-const animateViews = (
-  from: number,
-  to: number,
-  fromRect: DOMRect,
-  toRect: DOMRect,
-) => {
+const animateViews = (from: number, to: number) => {
   const stage = stageRef.value;
   if (!stage) return;
   const panes = Array.from(stage.querySelectorAll<HTMLElement>(".view-pane"));
@@ -48,24 +38,16 @@ const animateViews = (
   const incoming = panes[to];
   if (!out || !incoming) return;
 
-  const box = stage.getBoundingClientRect();
-  const rel = (target: DOMRect) => ({
-    x: target.left + target.width / 2 - (box.left + box.width / 2),
-    y: target.top + target.height / 2 - (box.top + box.height / 2),
-  });
-  const home = rel(fromRect);
-  const origin = rel(toRect);
-
   out.style.display = "flex";
   out.style.pointerEvents = "none";
-  const collapse = out.animate(
+  const fade = out.animate(
     [
-      { transform: "none", opacity: 1 },
-      { transform: `translate(${home.x}px, ${home.y}px) scale(0.06)`, opacity: 0 },
+      { opacity: 1, transform: "none" },
+      { opacity: 0, transform: "translateY(-10px) scale(1.004)" },
     ],
-    { duration: 260, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
+    { duration: 220, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
   );
-  collapse.onfinish = () => {
+  fade.onfinish = () => {
     out.style.display = "none";
     out.style.pointerEvents = "";
     out.getAnimations().forEach((animation) => animation.cancel());
@@ -73,12 +55,12 @@ const animateViews = (
 
   incoming.animate(
     [
-      { transform: `translate(${origin.x}px, ${origin.y}px) scale(0.08)`, opacity: 0 },
-      { transform: "none", opacity: 1 },
+      { opacity: 0, transform: "translateY(16px) scale(0.992)" },
+      { opacity: 1, transform: "none" },
     ],
     {
-      duration: 480,
-      delay: 70,
+      duration: 470,
+      delay: 60,
       easing: "cubic-bezier(0.16, 1, 0.3, 1)",
       fill: "both",
     },
@@ -89,7 +71,7 @@ const animateViews = (
     beam.animate(
       [
         { opacity: 0, transform: "translateX(-6%) scaleX(0.7)" },
-        { opacity: 0.85, offset: 0.35 },
+        { opacity: 0.8, offset: 0.35 },
         { opacity: 0, transform: "translateX(6%) scaleX(1.08)" },
       ],
       { duration: 620, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
@@ -104,11 +86,8 @@ const goTo = (input: AuroraView | RailPayload) => {
   if (!target || target === view.value) return;
   const from = views.indexOf(view.value);
   const to = views.indexOf(target);
-  const fromRect =
-    typeof input === "string" ? railRect(from) : (input.prevRect ?? railRect(from));
-  const toRect = typeof input === "string" ? railRect(to) : input.rect;
   view.value = target;
-  void nextTick(() => animateViews(from, to, fromRect, toRect));
+  void nextTick(() => animateViews(from, to));
 };
 
 let unlistenKeydown: (() => void) | undefined;
