@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
+import { nextTick, onMounted, onUnmounted, ref } from "vue";
 import TitleBar from "@/components/aura/TitleBar.vue";
 import Rail from "@/components/aura/Rail.vue";
 import type { AuroraView } from "@/components/aura/types";
@@ -15,14 +15,8 @@ import { checkForUpdates } from "@/services/updater";
 import appConfig from "../src-tauri/tauri.conf.json";
 
 const view = ref<AuroraView>("course");
-const order: AuroraView[] = ["course", "settings", "guide"];
-const transitionName = ref("view-forward");
-const goTo = (next: AuroraView) => {
-  if (next === view.value) return;
-  transitionName.value =
-    order.indexOf(next) >= order.indexOf(view.value) ? "view-forward" : "view-back";
-  view.value = next;
-};
+const views: AuroraView[] = ["course", "settings", "guide"];
+const stageRef = ref<HTMLElement | null>(null);
 const ready = ref(false);
 
 const initialView = (): AuroraView => {
@@ -31,6 +25,91 @@ const initialView = (): AuroraView => {
   return requested === "settings" || requested === "guide" ? requested : "course";
 };
 view.value = initialView();
+
+const railRect = (index: number): DOMRect => {
+  const items = document.querySelectorAll<HTMLElement>(".rail__item");
+  return items[index]?.getBoundingClientRect() ?? new DOMRect();
+};
+
+/**
+ * 大视图切换：旧页面缩回它自己的侧栏图标，新页面从被点的图标里长出来。
+ * 用 Web Animations 才能拿到图标与内容区的相对位置。
+ */
+const animateViews = (
+  from: number,
+  to: number,
+  fromRect: DOMRect,
+  toRect: DOMRect,
+) => {
+  const stage = stageRef.value;
+  if (!stage) return;
+  const panes = Array.from(stage.querySelectorAll<HTMLElement>(".view-pane"));
+  const out = panes[from];
+  const incoming = panes[to];
+  if (!out || !incoming) return;
+
+  const box = stage.getBoundingClientRect();
+  const rel = (target: DOMRect) => ({
+    x: target.left + target.width / 2 - (box.left + box.width / 2),
+    y: target.top + target.height / 2 - (box.top + box.height / 2),
+  });
+  const home = rel(fromRect);
+  const origin = rel(toRect);
+
+  out.style.display = "flex";
+  out.style.pointerEvents = "none";
+  const collapse = out.animate(
+    [
+      { transform: "none", opacity: 1 },
+      { transform: `translate(${home.x}px, ${home.y}px) scale(0.06)`, opacity: 0 },
+    ],
+    { duration: 260, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
+  );
+  collapse.onfinish = () => {
+    out.style.display = "none";
+    out.style.pointerEvents = "";
+    out.getAnimations().forEach((animation) => animation.cancel());
+  };
+
+  incoming.animate(
+    [
+      { transform: `translate(${origin.x}px, ${origin.y}px) scale(0.08)`, opacity: 0 },
+      { transform: "none", opacity: 1 },
+    ],
+    {
+      duration: 480,
+      delay: 70,
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      fill: "both",
+    },
+  );
+
+  const beam = document.querySelector<HTMLElement>(".pane-beam");
+  if (beam) {
+    beam.animate(
+      [
+        { opacity: 0, transform: "translateX(-6%) scaleX(0.7)" },
+        { opacity: 0.85, offset: 0.35 },
+        { opacity: 0, transform: "translateX(6%) scaleX(1.08)" },
+      ],
+      { duration: 620, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+    );
+  }
+};
+
+type RailPayload = { index: number; rect: DOMRect; prevRect: DOMRect | null };
+
+const goTo = (input: AuroraView | RailPayload) => {
+  const target = typeof input === "string" ? input : views[input.index];
+  if (!target || target === view.value) return;
+  const from = views.indexOf(view.value);
+  const to = views.indexOf(target);
+  const fromRect =
+    typeof input === "string" ? railRect(from) : (input.prevRect ?? railRect(from));
+  const toRect = typeof input === "string" ? railRect(to) : input.rect;
+  view.value = target;
+  void nextTick(() => animateViews(from, to, fromRect, toRect));
+};
 
 let unlistenKeydown: (() => void) | undefined;
 
@@ -75,13 +154,21 @@ const languageLabel = () => (labelLanguage.value === "zh" ? "中文" : "EN");
     <TitleBar :subtitle="languageLabel()" />
 
     <div class="shell-body">
-      <Rail :model-value="view" @update:model-value="goTo" />
+      <Rail :model-value="view" @select="goTo" />
 
       <div class="pane" :class="{ 'is-hidden': !ready }">
         <span :key="view" class="pane-beam" aria-hidden="true" />
-        <CourseView v-if="view === 'course'" @navigate="goTo" />
-        <SettingsView v-else-if="view === 'settings'" />
-        <GuideView v-else />
+        <div ref="stageRef" class="view-stage">
+          <div v-show="view === 'course'" class="view-pane">
+            <CourseView @navigate="goTo" />
+          </div>
+          <div v-show="view === 'settings'" class="view-pane">
+            <SettingsView />
+          </div>
+          <div v-show="view === 'guide'" class="view-pane">
+            <GuideView />
+          </div>
+        </div>
       </div>
 
       <div class="pane pane--right">
@@ -102,6 +189,22 @@ const languageLabel = () => (labelLanguage.value === "zh" ? "中文" : "EN");
 <style scoped>
 .pane.is-hidden {
   opacity: 0;
+}
+
+.view-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.view-pane {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  will-change: transform, opacity;
 }
 
 /* 右列宽度、留白与左起点由 aura.css 依据 --a-webview-left/width 计算；

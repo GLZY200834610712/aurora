@@ -23,7 +23,15 @@ const stageRef = ref<HTMLElement | null>(null);
  * 切换分段：旧面板缩成一点飞回被点击的按钮，新面板再从按钮处展开。
  * 用 Web Animations 而不是 CSS 过渡，才能拿到按钮与面板的相对位置。
  */
-const onSelect = ({ index, rect }: { index: number; rect: DOMRect }) => {
+const onSelect = ({
+  index,
+  rect,
+  prevRect,
+}: {
+  index: number;
+  rect: DOMRect;
+  prevRect: DOMRect | null;
+}) => {
   const from = tab.value;
   if (index === from) return;
   const stage = stageRef.value;
@@ -36,15 +44,20 @@ const onSelect = ({ index, rect }: { index: number; rect: DOMRect }) => {
   if (!out || !incoming) return;
 
   const box = stage.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2 - (box.left + box.width / 2);
-  const cy = rect.top + rect.height / 2 - (box.top + box.height / 2);
+  const rel = (target: DOMRect) => ({
+    x: target.left + target.width / 2 - (box.left + box.width / 2),
+    y: target.top + target.height / 2 - (box.top + box.height / 2),
+  });
+  // 旧内容飞回它自己的按钮，新内容从被点击的按钮里长出来。
+  const home = rel(prevRect ?? rect);
+  const origin = rel(rect);
 
   out.style.display = "block";
   out.style.pointerEvents = "none";
   const collapse = out.animate(
     [
       { transform: "none", opacity: 1 },
-      { transform: `translate(${cx}px, ${cy}px) scale(0.08)`, opacity: 0 },
+      { transform: `translate(${home.x}px, ${home.y}px) scale(0.08)`, opacity: 0 },
     ],
     { duration: 220, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
   );
@@ -55,7 +68,7 @@ const onSelect = ({ index, rect }: { index: number; rect: DOMRect }) => {
 
   incoming.animate(
     [
-      { transform: `translate(${cx}px, ${cy}px) scale(0.1)`, opacity: 0 },
+      { transform: `translate(${origin.x}px, ${origin.y}px) scale(0.1)`, opacity: 0 },
       { transform: "none", opacity: 1 },
     ],
     {
@@ -68,13 +81,13 @@ const onSelect = ({ index, rect }: { index: number; rect: DOMRect }) => {
 
   const puff = document.createElement("span");
   puff.className = "tab-puff";
-  puff.style.setProperty("--x", `${cx}px`);
-  puff.style.setProperty("--y", `${cy}px`);
+  puff.style.setProperty("--x", `${origin.x}px`);
+  puff.style.setProperty("--y", `${origin.y}px`);
   stage.appendChild(puff);
   puff.animate(
     [
-      { transform: `translate(${cx}px, ${cy}px) scale(0.25)`, opacity: 0.5 },
-      { transform: `translate(${cx}px, ${cy}px) scale(1.7)`, opacity: 0 },
+      { transform: `translate(${origin.x}px, ${origin.y}px) scale(0.25)`, opacity: 0.5 },
+      { transform: `translate(${origin.x}px, ${origin.y}px) scale(1.7)`, opacity: 0 },
     ],
     { duration: 520, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
   ).onfinish = () => puff.remove();

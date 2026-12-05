@@ -9,57 +9,59 @@ const root = ref<HTMLElement | null>(null);
 const stage = ref<HTMLElement | null>(null);
 const mark = ref<HTMLElement | null>(null);
 const sweep = ref<HTMLElement | null>(null);
-const wordmark = ref<HTMLElement | null>(null);
+const letter = ref<HTMLElement | null>(null);
+const letters = ref<HTMLElement[]>([]);
 const timeline = gsap.timeline();
 
+const word = "Aurora";
 
 onMounted(async () => {
   timeline
     .fromTo(
       mark.value,
-      { scale: 0.84, opacity: 0, filter: "blur(18px)" },
-      {
-        scale: 1,
-        opacity: 1,
-        filter: "blur(0px)",
-        duration: 1.0,
-        ease: "elastic.out(1, 0.62)",
-      },
+      { scale: 0.9, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.5, ease: "power3.out" },
       0,
+    )
+    // 像被一笔写出来：从左到右揭开字母
+    .fromTo(
+      letter.value,
+      { clipPath: "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0% 0 0)", duration: 0.75, ease: "power2.inOut" },
+      0.18,
     )
     .fromTo(
       sweep.value,
       { xPercent: -160, opacity: 0 },
-      { xPercent: 260, opacity: 1, duration: 0.95, ease: "power2.inOut" },
-      0.32,
+      { xPercent: 260, opacity: 0.9, duration: 0.8, ease: "power2.inOut" },
+      "-=0.3",
     )
     .fromTo(
-      wordmark.value,
-      { clipPath: "inset(0 0 100% 0)", y: 18, opacity: 0 },
+      letters.value,
+      { y: 26, opacity: 0 },
       {
-        clipPath: "inset(0 0 -8% 0)",
         y: 0,
         opacity: 1,
-        duration: 0.95,
-        ease: "expo.out",
+        duration: 0.6,
+        ease: "back.out(2)",
+        stagger: 0.055,
       },
-      0.32,
+      0.5,
     );
 
   await timeline.then(() => commands.showContent());
-  await new Promise((resolve) => globalThis.setTimeout(resolve, 620));
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 520));
 
   await gsap
     .timeline({ onComplete: () => emit("finished") })
     .to(stage.value, {
-      y: -14,
+      y: -12,
       scale: 1.03,
       opacity: 0,
-      filter: "blur(8px)",
-      duration: 0.55,
+      duration: 0.5,
       ease: "power2.in",
     })
-    .to(root.value, { opacity: 0, duration: 0.45, ease: "power1.out" }, ">-0.2");
+    .to(root.value, { opacity: 0, duration: 0.4, ease: "power1.out" }, ">-0.18");
 });
 
 onUnmounted(() => timeline.kill());
@@ -77,12 +79,22 @@ onUnmounted(() => timeline.kill());
       <div class="mark-wrap">
         <span class="mark-glow" aria-hidden="true" />
         <div ref="mark" class="mark">
-        <span ref="sweep" class="mark__sweep" aria-hidden="true" />
-          <span class="mark__letter">A</span>
+          <span ref="sweep" class="mark__sweep" aria-hidden="true" />
+          <span ref="letter" class="mark__letter">A</span>
         </div>
       </div>
 
-      <h1 ref="wordmark" class="wordmark">Aurora</h1>
+      <h1 class="wordmark" :aria-label="word">
+        <span
+          v-for="(char, index) in word.split('')"
+          :key="index"
+          ref="letters"
+          class="wordmark__char"
+          aria-hidden="true"
+        >
+          {{ char }}
+        </span>
+      </h1>
     </div>
   </div>
 </template>
@@ -176,7 +188,7 @@ onUnmounted(() => timeline.kill());
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(18px, 2.4vmin, 30px);
+  gap: clamp(16px, 2.2vmin, 26px);
 }
 
 .mark-wrap {
@@ -195,14 +207,14 @@ onUnmounted(() => timeline.kill());
     color-mix(in srgb, #3d7bff 55%, transparent) 0%,
     transparent 62%
   );
-  filter: blur(38px);
-  opacity: 0.55;
+  filter: blur(40px);
+  opacity: 0.5;
   pointer-events: none;
 }
 
 .mark {
   position: relative;
-  width: min(21vmin, 176px);
+  width: min(22vmin, 184px);
   aspect-ratio: 1;
   border-radius: 30%;
   display: grid;
@@ -213,16 +225,17 @@ onUnmounted(() => timeline.kill());
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     inset 0 -18px 34px rgba(0, 24, 40, 0.45),
-    0 30px 70px -26px rgba(20, 90, 190, 0.75),
-    0 2px 10px rgba(0, 0, 0, 0.35);
+    0 30px 70px -26px rgba(20, 90, 190, 0.75);
 }
 
 .mark__letter {
-  font-family: "Lucida Calligraphy", "Segoe Script", cursive;
-  font-size: min(13vmin, 108px);
+  position: relative;
+  font-size: min(12vmin, 100px);
+  font-weight: 600;
   line-height: 1;
   color: #fff;
-  text-shadow: 0 8px 22px rgba(4, 24, 40, 0.45);
+  text-shadow: 0 8px 22px rgba(4, 24, 40, 0.35);
+  will-change: clip-path;
 }
 
 .mark__sweep {
@@ -234,8 +247,8 @@ onUnmounted(() => timeline.kill());
   background: linear-gradient(
     105deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.55) 45%,
-    rgba(255, 255, 255, 0.9) 52%,
+    rgba(255, 255, 255, 0.5) 45%,
+    rgba(255, 255, 255, 0.85) 52%,
     transparent 100%
   );
   transform: skewX(-14deg);
@@ -245,10 +258,22 @@ onUnmounted(() => timeline.kill());
 }
 
 .wordmark {
+  display: flex;
   margin: 4px 0 0;
-  font-family: "Lucida Calligraphy", "Segoe Script", cursive;
-  font-size: min(8vmin, 58px);
+  font-size: min(6.8vmin, 48px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
   line-height: 1.2;
-  will-change: clip-path, transform, opacity;
+}
+
+.wordmark__char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob {
+    animation: none;
+  }
 }
 </style>
